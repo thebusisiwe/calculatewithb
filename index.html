@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Modern Calculator</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      font-family: Inter, system-ui, sans-serif;
+      background: #0f172a;
+      color: #e2e8f0;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      padding: 24px;
+      background: radial-gradient(circle at top, #2563eb 0%, transparent 40%),
+        radial-gradient(circle at bottom right, #9333ea 0%, transparent 30%),
+        #020617;
+    }
+
+    .calculator {
+      width: min(420px, 100%);
+      background: rgba(15, 23, 42, 0.96);
+      border: 1px solid rgba(148, 163, 184, 0.12);
+      border-radius: 28px;
+      padding: 32px;
+      box-shadow: 0 30px 80px rgba(15, 23, 42, 0.45);
+    }
+
+    .display {
+      display: grid;
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+
+    .display input {
+      width: 100%;
+      padding: 18px 20px;
+      border-radius: 18px;
+      border: 1px solid rgba(148, 163, 184, 0.12);
+      background: rgba(15, 23, 42, 0.9);
+      color: #f8fafc;
+      font-size: 1.35rem;
+      outline: none;
+    }
+
+    .result {
+      min-height: 56px;
+      border-radius: 18px;
+      background: rgba(30, 41, 59, 0.9);
+      display: grid;
+      place-items: center;
+      padding: 16px;
+      font-size: 1rem;
+      color: #cbd5e1;
+      text-align: center;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    button {
+      border: none;
+      border-radius: 18px;
+      padding: 18px 0;
+      font-size: 1.15rem;
+      color: #f8fafc;
+      background: rgba(148, 163, 184, 0.12);
+      cursor: pointer;
+      transition: transform 0.15s ease, background-color 0.15s ease;
+    }
+
+    button:hover {
+      transform: translateY(-1px);
+      background: rgba(148, 163, 184, 0.18);
+    }
+
+    button.operator {
+      background: #2563eb;
+    }
+
+    button.equal {
+      grid-column: span 2;
+      background: #22c55e;
+    }
+
+    button.clear {
+      background: #ef4444;
+    }
+  </style>
+</head>
+<body>
+  <main class="calculator">
+    <div class="display">
+      <input id="expression" type="text" placeholder="Enter expression" autofocus />
+      <div class="result" id="result">Ready</div>
+    </div>
+
+    <div class="grid">
+      <button type="button" data-value="7">7</button>
+      <button type="button" data-value="8">8</button>
+      <button type="button" data-value="9">9</button>
+      <button type="button" class="operator" data-value="/">÷</button>
+
+      <button type="button" data-value="4">4</button>
+      <button type="button" data-value="5">5</button>
+      <button type="button" data-value="6">6</button>
+      <button type="button" class="operator" data-value="*">×</button>
+
+      <button type="button" data-value="1">1</button>
+      <button type="button" data-value="2">2</button>
+      <button type="button" data-value="3">3</button>
+      <button type="button" class="operator" data-value="-">−</button>
+
+      <button type="button" data-value="0">0</button>
+      <button type="button" data-value=".">.</button>
+      <button type="button" class="equal" id="evaluate">=</button>
+      <button type="button" class="operator" data-value="+">+</button>
+
+      <button type="button" class="clear" id="clear">Clear</button>
+      <button type="button" class="operator" data-value="(">(</button>
+      <button type="button" class="operator" data-value=")">)</button>
+      <button type="button" class="operator" data-value="%">%</button>
+    </div>
+  </main>
+
+  <script>
+    const expressionInput = document.querySelector('#expression');
+    const resultOutput = document.querySelector('#result');
+    const buttons = document.querySelectorAll('button[data-value]');
+    const evaluateButton = document.querySelector('#evaluate');
+
+    function localEval(expression) {
+      if (!/^[0-9+\-*/%.() ]+$/.test(expression)) {
+        throw new Error('Invalid characters in expression. Use digits and + - * / % ( ).');
+      }
+      try {
+        return Function(`"use strict"; return (${expression})`)();
+      } catch (err) {
+        throw new Error('Unable to evaluate expression.');
+      }
+    }
+
+    buttons.forEach((button) => {
+      button.addEventListener('click', () => {
+        expressionInput.value += button.dataset.value;
+        expressionInput.focus();
+      });
+    });
+
+    document.querySelector('#clear').addEventListener('click', () => {
+      expressionInput.value = '';
+      resultOutput.textContent = 'Ready';
+      expressionInput.focus();
+    });
+
+    async function evaluateExpression() {
+      const expression = expressionInput.value.trim();
+      if (!expression) {
+        resultOutput.textContent = 'Enter a calculation first.';
+        return;
+      }
+
+      try {
+        const result = localEval(expression);
+        resultOutput.textContent = result;
+      } catch (error) {
+        resultOutput.textContent = error.message;
+      }
+    }
+
+    evaluateButton.addEventListener('click', evaluateExpression);
+    expressionInput.addEventListener('keydown', (event) => {
+      if (event.key === 'Enter') {
+        event.preventDefault();
+        evaluateExpression();
+      }
+    });
+  </script>
+</body>
+</html>
